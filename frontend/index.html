@@ -1,1 +1,341 @@
+<<<<<<< HEAD
+=======
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ប្រព័ន្ធគ្រប់គ្រងសាលារៀន - School ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Battambang', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<div class="flex min-h-screen flex-col md:flex-row">
+  <!-- Sidebar ម៉ឺនុយខាងឆ្វេង -->
+  <aside class="w-full md:w-64 bg-indigo-900 text-white flex-shrink-0">
+    <div class="p-5 border-b border-indigo-800 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold">🏫 សាលាអន្តរជាតិ</h1>
+        <p class="text-xs text-indigo-300 mt-1">ប្រព័ន្ធគ្រប់គ្រងទូទៅ (ERP)</p>
+      </div>
+      <span id="dbStatus" class="text-xs px-2 py-1 rounded bg-amber-500 text-white">កំពុងភ្ជាប់...</span>
+    </div>
+    <nav class="p-3 space-y-1 flex md:flex-col overflow-x-auto">
+      <button onclick="showTab('dashboard')" class="tab-btn w-full text-left px-4 py-3 rounded-lg bg-indigo-700 hover:bg-indigo-700 transition whitespace-nowrap">📊 ផ្ទាំងគ្រប់គ្រងរួម</button>
+      <button onclick="showTab('students')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-800 transition whitespace-nowrap">👨‍🎓 គ្រប់គ្រងសិស្ស</button>
+      <button onclick="showTab('teachers')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-800 transition whitespace-nowrap">👩‍🏫 គ្រប់គ្រងគ្រូបង្រៀន</button>
+      <button onclick="showTab('classes')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-800 transition whitespace-nowrap">🏛️ ថ្នាក់រៀន & បន្ទប់</button>
+      <button onclick="showTab('finance')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-800 transition whitespace-nowrap">💰 ហិរញ្ញវត្ថុ & បង់ថ្លៃ</button>
+    </nav>
+  </aside>
+
+  <!-- ផ្នែកបង្ហាញទិន្នន័យខាងស្តាំ -->
+  <main class="flex-1 p-4 md:p-8">
+    
+    <!-- ១. ផ្ទាំង DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <h2 class="text-2xl font-bold text-slate-800">ទិដ្ឋភាពទូទៅនៃសាលារៀន</h2>
+      
+      <!-- កាតស្ថិតិទាំង ៤ -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-600">
+          <p class="text-sm text-slate-500">សិស្សសរុប</p>
+          <p id="stat-students" class="text-3xl font-bold mt-1 text-blue-700">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-600">
+          <p class="text-sm text-slate-500">គ្រូបង្រៀនសរុប</p>
+          <p id="stat-teachers" class="text-3xl font-bold mt-1 text-emerald-700">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-purple-600">
+          <p class="text-sm text-slate-500">ថ្នាក់រៀនសរុប</p>
+          <p id="stat-classes" class="text-3xl font-bold mt-1 text-purple-700">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-amber-500">
+          <p class="text-sm text-slate-500">ចំណូលថ្លៃសិក្សាសរុប</p>
+          <p id="stat-income" class="text-3xl font-bold mt-1 text-amber-600">$0.00</p>
+        </div>
+      </div>
+
+      <!-- តារាងសិស្សទើបចុះឈ្មោះថ្មី -->
+      <div class="bg-white rounded-xl shadow-sm p-5">
+        <h3 class="text-lg font-bold mb-4">សិស្សចុះឈ្មោះថ្មីៗ</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b text-sm text-slate-600">
+                <th class="p-3">អត្តលេខ</th>
+                <th class="p-3">ឈ្មោះសិស្ស</th>
+                <th class="p-3">ភេទ</th>
+                <th class="p-3">ថ្នាក់ទី</th>
+                <th class="p-3">ស្ថានភាពបង់ប្រាក់</th>
+              </tr>
+            </thead>
+            <tbody id="recent-students-body" class="divide-y text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ២. ផ្ទាំងគ្រប់គ្រងសិស្ស -->
+    <section id="tab-students" class="tab-content hidden space-y-6">
+      <h2 class="text-2xl font-bold">គ្រប់គ្រងបញ្ជីឈ្មោះសិស្ស</h2>
+      <form onsubmit="addStudent(event)" class="bg-white p-5 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3">
+        <input id="stu-code" placeholder="អត្តលេខ (STU-004)" required class="border p-2 rounded">
+        <input id="stu-name" placeholder="ឈ្មោះពេញ" required class="border p-2 rounded">
+        <select id="stu-gender" class="border p-2 rounded">
+          <option value="ប្រុស">ប្រុស</option>
+          <option value="ស្រី">ស្រី</option>
+        </select>
+        <input id="stu-grade" placeholder="ថ្នាក់ (ឧ. ទី១២ A)" required class="border p-2 rounded">
+        <input id="stu-phone" placeholder="លេខទូរស័ព្ទ" class="border p-2 rounded">
+        <button type="submit" class="bg-blue-600 text-white rounded p-2 hover:bg-blue-700 font-bold">+ បន្ថែមសិស្ស</button>
+      </form>
+      <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 border-b text-sm">
+            <tr>
+              <th class="p-3">អត្តលេខ</th>
+              <th class="p-3">ឈ្មោះសិស្ស</th>
+              <th class="p-3">ភេទ</th>
+              <th class="p-3">ថ្នាក់</th>
+              <th class="p-3">ទូរស័ព្ទ</th>
+              <th class="p-3">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody id="students-list" class="divide-y text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ៣. ផ្ទាំងគ្រប់គ្រងគ្រូបង្រៀន -->
+    <section id="tab-teachers" class="tab-content hidden space-y-6">
+      <h2 class="text-2xl font-bold">គ្រប់គ្រងគ្រូបង្រៀន & បុគ្គលិក</h2>
+      <form onsubmit="addTeacher(event)" class="bg-white p-5 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input id="tch-name" placeholder="ឈ្មោះគ្រូបង្រៀន" required class="border p-2 rounded">
+        <input id="tch-subject" placeholder="មុខវិជ្ជាឯកទេស" required class="border p-2 rounded">
+        <input id="tch-phone" placeholder="លេខទូរស័ព្ទ" class="border p-2 rounded">
+        <input id="tch-salary" type="number" placeholder="ប្រាក់បៀវត្ស ($)" class="border p-2 rounded">
+        <button type="submit" class="bg-emerald-600 text-white rounded p-2 hover:bg-emerald-700 font-bold">+ បន្ថែមគ្រូ</button>
+      </form>
+      <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 border-b text-sm">
+            <tr>
+              <th class="p-3">ឈ្មោះគ្រូ</th>
+              <th class="p-3">មុខវិជ្ជា</th>
+              <th class="p-3">លេខទូរស័ព្ទ</th>
+              <th class="p-3">ប្រាក់បៀវត្ស</th>
+              <th class="p-3">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody id="teachers-list" class="divide-y text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ៤. ផ្ទាំងថ្នាក់រៀន -->
+    <section id="tab-classes" class="tab-content hidden space-y-6">
+      <h2 class="text-2xl font-bold">គ្រប់គ្រងថ្នាក់រៀន & បន្ទប់សិក្សា</h2>
+      <form onsubmit="addClass(event)" class="bg-white p-5 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input id="cls-name" placeholder="ឈ្មោះថ្នាក់ (ឧ. ទី១០ A)" required class="border p-2 rounded">
+        <input id="cls-room" placeholder="លេខបន្ទប់ (បន្ទប់ 105)" required class="border p-2 rounded">
+        <input id="cls-teacher" placeholder="គ្រូបន្ទុកថ្នាក់" required class="border p-2 rounded">
+        <input id="cls-cap" type="number" placeholder="ចំនួនសិស្សអតិបរមា" value="40" class="border p-2 rounded">
+        <button type="submit" class="bg-purple-600 text-white rounded p-2 hover:bg-purple-700 font-bold">+ បង្កើតថ្នាក់</button>
+      </form>
+      <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ៥. ផ្ទាំងហិរញ្ញវត្ថុ -->
+    <section id="tab-finance" class="tab-content hidden space-y-6">
+      <h2 class="text-2xl font-bold">កត់ត្រាការបង់ថ្លៃសិក្សា</h2>
+      <form onsubmit="addPayment(event)" class="bg-white p-5 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input id="pay-student" placeholder="ឈ្មោះសិស្ស" required class="border p-2 rounded">
+        <input id="pay-amount" type="number" step="0.01" placeholder="ទឹកប្រាក់ ($)" required class="border p-2 rounded">
+        <input id="pay-date" type="date" required class="border p-2 rounded">
+        <input id="pay-note" placeholder="បរិយាយ (ឧ. ឆមាសទី១)" class="border p-2 rounded">
+        <button type="submit" class="bg-amber-600 text-white rounded p-2 hover:bg-amber-700 font-bold">+ កត់ត្រាបង់ប្រាក់</button>
+      </form>
+      <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 border-b text-sm">
+            <tr>
+              <th class="p-3">ឈ្មោះសិស្ស</th>
+              <th class="p-3">ចំនួនទឹកប្រាក់</th>
+              <th class="p-3">កាលបរិច្ឆេទ</th>
+              <th class="p-3">បរិយាយ</th>
+            </tr>
+          </thead>
+          <tbody id="payments-list" class="divide-y text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ប្តូរផ្ទាំងម៉ឺនុយ
+  function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    loadAllData();
+  }
+
+  // ពិនិត្យការតភ្ជាប់ Server
+  fetch('/api/health').then(r => r.json()).then(d => {
+    const badge = document.getElementById('dbStatus');
+    badge.textContent = d.status === 'OK' ? '🟢 ដំណើរការល្អ' : '🔴 មានបញ្ហា';
+    badge.className = d.status === 'OK' ? 'text-xs px-2 py-1 rounded bg-emerald-600 text-white' : 'text-xs px-2 py-1 rounded bg-red-600 text-white';
+  });
+
+  // ទាញទិន្នន័យទាំងអស់មកបង្ហាញ
+  async function loadAllData() {
+    // 1. Dashboard Stats
+    const dash = await (await fetch('/api/dashboard')).json();
+    document.getElementById('stat-students').textContent = dash.totalStudents;
+    document.getElementById('stat-teachers').textContent = dash.totalTeachers;
+    document.getElementById('stat-classes').textContent = dash.totalClasses;
+    document.getElementById('stat-income').textContent = '$' + Number(dash.totalIncome).toFixed(2);
+    
+    document.getElementById('recent-students-body').innerHTML = dash.recentStudents.map(s => `
+      <tr>
+        <td class="p-3 font-bold">${s.student_code}</td>
+        <td class="p-3">${s.full_name}</td>
+        <td class="p-3">${s.gender}</td>
+        <td class="p-3">${s.grade}</td>
+        <td class="p-3"><span class="px-2 py-1 rounded text-xs ${s.tuition_status === 'បង់រួច' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${s.tuition_status}</span></td>
+      </tr>
+    `).join('');
+
+    // 2. Students
+    const students = await (await fetch('/api/students')).json();
+    document.getElementById('students-list').innerHTML = students.map(s => `
+      <tr>
+        <td class="p-3 font-bold">${s.student_code}</td>
+        <td class="p-3">${s.full_name}</td>
+        <td class="p-3">${s.gender}</td>
+        <td class="p-3">${s.grade}</td>
+        <td class="p-3">${s.phone || '-'}</td>
+        <td class="p-3"><button onclick="deleteItem('students', ${s.id})" class="text-red-600 hover:underline">លុប</button></td>
+      </tr>
+    `).join('');
+
+    // 3. Teachers
+    const teachers = await (await fetch('/api/teachers')).json();
+    document.getElementById('teachers-list').innerHTML = teachers.map(t => `
+      <tr>
+        <td class="p-3 font-bold">${t.full_name}</td>
+        <td class="p-3">${t.subject}</td>
+        <td class="p-3">${t.phone || '-'}</td>
+        <td class="p-3 text-emerald-700 font-bold">$${t.salary}</td>
+        <td class="p-3"><button onclick="deleteItem('teachers', ${t.id})" class="text-red-600 hover:underline">លុប</button></td>
+      </tr>
+    `).join('');
+
+    // 4. Classes
+    const classes = await (await fetch('/api/classes')).json();
+    document.getElementById('classes-grid').innerHTML = classes.map(c => `
+      <div class="bg-white p-5 rounded-xl shadow-sm border-t-4 border-purple-600">
+        <h3 class="text-lg font-bold">${c.class_name}</h3>
+        <p class="text-sm text-slate-500 mt-1">📍 ទីតាំង៖ ${c.room_number}</p>
+        <p class="text-sm text-slate-600 mt-1">👩‍🏫 គ្រូបន្ទុកថ្នាក់៖ ${c.teacher_name}</p>
+        <p class="text-xs text-purple-700 mt-3 font-bold">ចំណុះសិស្ស៖ ${c.capacity} នាក់</p>
+      </div>
+    `).join('');
+
+    // 5. Payments
+    const payments = await (await fetch('/api/payments')).json();
+    document.getElementById('payments-list').innerHTML = payments.map(p => `
+      <tr>
+        <td class="p-3 font-bold">${p.student_name}</td>
+        <td class="p-3 text-emerald-600 font-bold">+$${p.amount}</td>
+        <td class="p-3">${p.payment_date.split('T')[0]}</td>
+        <td class="p-3">${p.note || '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // មុខងារបន្ថែមទិន្នន័យ
+  async function addStudent(e) {
+    e.preventDefault();
+    await fetch('/api/students', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_code: document.getElementById('stu-code').value,
+        full_name: document.getElementById('stu-name').value,
+        gender: document.getElementById('stu-gender').value,
+        grade: document.getElementById('stu-grade').value,
+        phone: document.getElementById('stu-phone').value
+      })
+    });
+    e.target.reset();
+    loadAllData();
+  }
+
+  async function addTeacher(e) {
+    e.preventDefault();
+    await fetch('/api/teachers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: document.getElementById('tch-name').value,
+        subject: document.getElementById('tch-subject').value,
+        phone: document.getElementById('tch-phone').value,
+        salary: document.getElementById('tch-salary').value
+      })
+    });
+    e.target.reset();
+    loadAllData();
+  }
+
+  async function addClass(e) {
+    e.preventDefault();
+    await fetch('/api/classes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        class_name: document.getElementById('cls-name').value,
+        room_number: document.getElementById('cls-room').value,
+        teacher_name: document.getElementById('cls-teacher').value,
+        capacity: document.getElementById('cls-cap').value
+      })
+    });
+    e.target.reset();
+    loadAllData();
+  }
+
+  async function addPayment(e) {
+    e.preventDefault();
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_name: document.getElementById('pay-student').value,
+        amount: document.getElementById('pay-amount').value,
+        payment_date: document.getElementById('pay-date').value,
+        note: document.getElementById('pay-note').value
+      })
+    });
+    e.target.reset();
+    loadAllData();
+  }
+
+  async function deleteItem(type, id) {
+    if (confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?')) {
+      await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+      loadAllData();
+    }
+  }
+
+  loadAllData();
+</script>
+</body>
+</html>
+>>>>>>> a615fde7a6ced8ef0ab13d3dffa2bf8dd473a0a0
 

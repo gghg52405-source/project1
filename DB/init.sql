@@ -58,4 +58,4 @@ CREATE TABLE IF NOT EXISTS students (
                                                                                                 INSERT INTO payments (student_name, amount, payment_date, note) VALUES
                                                                                                 ('សុខ វិបុល', 350.00, '2026-12-01', 'បង់ថ្លៃសិក្សាប្រចាំឆមាសទី១'),
                                                                                                 ('ចាន់ សុភា', 350.00, '2026-12-05', 'បង់ថ្លៃសិក្សាប្រចាំឆមាសទី១');
-                                                                                                CREATECREATE
+                                                                                    
