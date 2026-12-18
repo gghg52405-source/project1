@@ -1,0 +1,10 @@
+# ប្រើបន្ទាប់ពីបាន certificate ពី Let's Encrypt:
+# docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  frontend:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend/nginx-ssl.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
