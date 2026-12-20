@@ -7,10 +7,10 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 const pool = mysql.createPool({
-  host: '127.0.0.1',
-  user: 'root',
-  password: '1234',
-  database: 'school_db',
+  host: process.env.DB_HOST || 'db',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '1234',
+  database: process.env.DB_NAME || 'school_db',
   charset: 'utf8mb4',
   waitForConnections: true,
   connectionLimit: 10
