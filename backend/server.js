@@ -56,6 +56,15 @@ app.post('/api/students', async (req, res) => {
   res.json({ message: 'បន្ថែមសិស្សជោគជ័យ' });
 });
 
+app.put('/api/students/:id', async (req, res) => {
+  const { student_code, full_name, gender, grade, phone } = req.body;
+  await pool.query(
+    'UPDATE students SET student_code = ?, full_name = ?, gender = ?, grade = ?, phone = ? WHERE id = ?',
+    [student_code, full_name, gender, grade, phone || "", req.params.id]
+  );
+  res.json({ message: 'កែប្រែជោគជ័យ' });
+});
+
 app.delete('/api/students/:id', async (req, res) => {
   await pool.query('DELETE FROM students WHERE id = ?', [req.params.id]);
   res.json({ message: 'លុបជោគជ័យ' });
@@ -76,6 +85,15 @@ app.post('/api/teachers', async (req, res) => {
   res.json({ message: 'បន្ថែមគ្រូជោគជ័យ' });
 });
 
+app.put('/api/teachers/:id', async (req, res) => {
+  const { full_name, subject, phone, salary } = req.body;
+  await pool.query(
+    'UPDATE teachers SET full_name = ?, subject = ?, phone = ?, salary = ? WHERE id = ?',
+    [full_name, subject, phone, salary || 0, req.params.id]
+  );
+  res.json({ message: 'កែប្រែជោគជ័យ' });
+});
+
 app.delete('/api/teachers/:id', async (req, res) => {
   await pool.query('DELETE FROM teachers WHERE id = ?', [req.params.id]);
   res.json({ message: 'លុបជោគជ័យ' });
@@ -93,7 +111,21 @@ app.post('/api/classes', async (req, res) => {
     'INSERT INTO classes (class_name, room_number, teacher_name, capacity) VALUES (?, ?, ?, ?)',
     [class_name, room_number, teacher_name, capacity || 40]
   );
-  res.json({ message: 'បន្ថែមថ្នាក់រៀនជោគជ័យ' });
+  res.json({ message: 'បន្ថែមថ្នាក់ជោគជ័យ' });
+});
+
+app.put('/api/classes/:id', async (req, res) => {
+  const { class_name, room_number, teacher_name, capacity } = req.body;
+  await pool.query(
+    'UPDATE classes SET class_name = ?, room_number = ?, teacher_name = ?, capacity = ? WHERE id = ?',
+    [class_name, room_number, teacher_name, capacity || 40, req.params.id]
+  );
+  res.json({ message: 'កែប្រែជោគជ័យ' });
+});
+
+app.delete('/api/classes/:id', async (req, res) => {
+  await pool.query('DELETE FROM classes WHERE id = ?', [req.params.id]);
+  res.json({ message: 'លុបជោគជ័យ' });
 });
 
 // --- API ការបង់ថ្លៃសិក្សា (Payments) ---

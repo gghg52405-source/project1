@@ -20,7 +20,6 @@
         <h1 class="text-xl font-bold">🏫 សាលាអន្តរជាតិ</h1>
         <p class="text-xs text-indigo-300 mt-1">ប្រព័ន្ធគ្រប់គ្រងទូទៅ (ERP)</p>
       </div>
-      <span id="dbStatus" class="text-xs px-2 py-1 rounded bg-amber-500 text-white">កំពុងភ្ជាប់...</span>
     </div>
     <nav class="p-3 space-y-1 flex md:flex-col overflow-x-auto">
       <button onclick="showTab('dashboard')" class="tab-btn w-full text-left px-4 py-3 rounded-lg bg-indigo-700 hover:bg-indigo-700 transition whitespace-nowrap">📊 ផ្ទាំងគ្រប់គ្រងរួម</button>
@@ -187,12 +186,73 @@
   // ពិនិត្យការតភ្ជាប់ Server
   fetch('/api/health').then(r => r.json()).then(d => {
     const badge = document.getElementById('dbStatus');
-    badge.textContent = d.status === 'OK' ? '🟢 ដំណើរការល្អ' : '🔴 មានបញ្ហា';
     badge.className = d.status === 'OK' ? 'text-xs px-2 py-1 rounded bg-emerald-600 text-white' : 'text-xs px-2 py-1 rounded bg-red-600 text-white';
   });
 
   // ទាញទិន្នន័យទាំងអស់មកបង្ហាញ
-  async function loadAllData() {
+  async function editTeacher(id) {
+  const t = (window.teachersData || []).find(item => item.id === id);
+  if (!t) return;
+  const full_name = prompt("ឈ្មោះគ្រូបង្រៀន:", t.full_name);
+  if (full_name === null) return;
+  const subject = prompt("មុខវិជ្ជាឯកទេស:", t.subject);
+  if (subject === null) return;
+  const phone = prompt("លេខទូរស័ព្ទ:", t.phone || "");
+  if (phone === null) return;
+  const salary = prompt("ប្រាក់បៀវត្ស ($):", t.salary);
+  if (salary === null) return;
+
+  await fetch(`/api/teachers/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ full_name, subject, phone, salary: Number(salary) || 0 })
+  });
+  loadAllData();
+}
+
+async function editStudent(id) {
+  const s = (window.studentsData || []).find(item => item.id === id);
+  if (!s) return;
+  const student_code = prompt("អត្តលេខ (ឧ. STU-001):", s.student_code);
+  if (student_code === null) return;
+  const full_name = prompt("ឈ្មោះសិស្ស:", s.full_name);
+  if (full_name === null) return;
+  const gender = prompt("ភេទ (ប្រុស / ស្រី):", s.gender);
+  if (gender === null) return;
+  const grade = prompt("ថ្នាក់ (ឧ. ទី១២ A):", s.grade);
+  if (grade === null) return;
+  const phone = prompt("លេខទូរស័ព្ទ:", s.phone || "");
+  if (phone === null) return;
+
+  await fetch(`/api/students/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ student_code, full_name, gender, grade, phone })
+  });
+  loadAllData();
+}
+
+async function editClass(id) {
+  const c = (window.classesData || []).find(item => item.id === id);
+  if (!c) return;
+  const class_name = prompt("ឈ្មោះថ្នាក់ (ឧ. ទី១០ A):", c.class_name);
+  if (class_name === null) return;
+  const room_number = prompt("លេខបន្ទប់ (ឧ. បន្ទប់ 105):", c.room_number);
+  if (room_number === null) return;
+  const teacher_name = prompt("គ្រូបន្ទុកថ្នាក់:", c.teacher_name);
+  if (teacher_name === null) return;
+  const capacity = prompt("ចំណុះសិស្សអតិបរមា:", c.capacity);
+  if (capacity === null) return;
+
+  await fetch(`/api/classes/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ class_name, room_number, teacher_name, capacity: Number(capacity) || 40 })
+  });
+  loadAllData();
+}
+
+async function loadAllData() {
     // 1. Dashboard Stats
     const dash = await (await fetch('/api/dashboard')).json();
     document.getElementById('stat-students').textContent = dash.totalStudents;
@@ -212,6 +272,7 @@
 
     // 2. Students
     const students = await (await fetch('/api/students')).json();
+  window.studentsData = students;
     document.getElementById('students-list').innerHTML = students.map(s => `
       <tr>
         <td class="p-3 font-bold">${s.student_code}</td>
@@ -219,30 +280,38 @@
         <td class="p-3">${s.gender}</td>
         <td class="p-3">${s.grade}</td>
         <td class="p-3">${s.phone || '-'}</td>
-        <td class="p-3"><button onclick="deleteItem('students', ${s.id})" class="text-red-600 hover:underline">លុប</button></td>
+        <td class="p-3 space-x-3"><button onclick="editStudent(${s.id})" class="text-blue-600 hover:underline">កែ</button><button onclick="deleteItem('students', ${s.id})" class="text-red-600 hover:underline">លុប</button></td>
       </tr>
     `).join('');
 
     // 3. Teachers
     const teachers = await (await fetch('/api/teachers')).json();
+  window.teachersData = teachers;
     document.getElementById('teachers-list').innerHTML = teachers.map(t => `
       <tr>
         <td class="p-3 font-bold">${t.full_name}</td>
         <td class="p-3">${t.subject}</td>
         <td class="p-3">${t.phone || '-'}</td>
         <td class="p-3 text-emerald-700 font-bold">$${t.salary}</td>
-        <td class="p-3"><button onclick="deleteItem('teachers', ${t.id})" class="text-red-600 hover:underline">លុប</button></td>
+        <td class="p-3 space-x-3"><button onclick="editTeacher(${t.id})" class="text-blue-600 hover:underline">កែ</button><button onclick="deleteItem('teachers', ${t.id})" class="text-red-600 hover:underline">លុប</button></td>
       </tr>
     `).join('');
 
     // 4. Classes
     const classes = await (await fetch('/api/classes')).json();
+  window.classesData = classes;
     document.getElementById('classes-grid').innerHTML = classes.map(c => `
       <div class="bg-white p-5 rounded-xl shadow-sm border-t-4 border-purple-600">
         <h3 class="text-lg font-bold">${c.class_name}</h3>
         <p class="text-sm text-slate-500 mt-1">📍 ទីតាំង៖ ${c.room_number}</p>
         <p class="text-sm text-slate-600 mt-1">👩‍🏫 គ្រូបន្ទុកថ្នាក់៖ ${c.teacher_name}</p>
-        <p class="text-xs text-purple-700 mt-3 font-bold">ចំណុះសិស្ស៖ ${c.capacity} នាក់</p>
+        <div class="flex items-center justify-between mt-3">
+        <p class="text-xs text-purple-700 font-bold">ចំណុះសិស្ស: ${c.capacity} នាក់</p>
+        <div class="space-x-3 text-sm">
+          <button onclick="editClass(${c.id})" class="text-blue-600 hover:underline">កែ</button>
+          <button onclick="deleteItem('classes', ${c.id})" class="text-red-600 hover:underline">លុប</button>
+        </div>
+      </div>
       </div>
     `).join('');
 
